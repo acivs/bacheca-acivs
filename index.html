@@ -13,26 +13,37 @@ td.arname{text-align:right;color:#d7ecfa;overflow-wrap:anywhere;line-height:1.35
 <div id="headwrap"><table><colgroup><col style="width:3%"><col style="width:19%"><col style="width:13%"><col style="width:6%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"></colgroup><thead><tr id="head"></tr></thead></table></div><main id="scroller"><table><colgroup><col style="width:3%"><col style="width:19%"><col style="width:13%"><col style="width:6%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"></colgroup><tbody id="body"></tbody></table></main>
 <footer id="foot"></footer>
 <script>
-const MESI=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
-let soci=[],year=new Date().getFullYear();
-const DEMO={soci:{a:{num:1,nome:'MARIO ROSSI',ar:'اسم تجريبي 1',quota:10,pag:{1:10,2:10,3:10}},b:{num:2,nome:'LUCA BIANCHI',ar:'اسم تجريبي 2',quota:20,pag:{1:20,2:20}}}};
-function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-async function load(){try{const r=await Promise.resolve().then(()=>{try{const p=localStorage.getItem('acivs_bacheca_preview');if(p)return{ok:true,json:async()=>JSON.parse(p)}}catch(e){}return fetch('dati.json?t='+Date.now())});if(!r.ok)throw 0;const j=await r.json();setData(j)}catch(e){if(!soci.length)setData(DEMO)}}
-function setData(j){soci=Object.values(j.soci||{}).filter(x=>x&&(x.nome||x.ar)).sort((a,b)=>(a.num||0)-(b.num||0));
- year=soci.length?Math.min(...soci.map(x=>x.anno||year)):year;draw()}
-function pag(x){return (x.anno||year)===year?(x.pag||{}):((x.storico||{})[year]?.pag||{})}
-function draw(){
- document.getElementById('sub').textContent='ACIVS · '+soci.length+' soci';document.getElementById('yr').textContent=year;
- document.getElementById('head').innerHTML='<th>N.</th><th style="text-align:left">NOME</th><th>الاسم</th><th>QUOTA</th>'+MESI.map(m=>'<th>'+m+'</th>').join('');
- const rows=soci.map(x=>{const p=pag(x);
-  return '<tr><td>'+x.num+'</td><td class="nome">'+esc(x.nome)+'</td><td class="arname">'+esc(x.ar)+'</td><td>'+(x.quota||'')+'</td>'+
-  MESI.map((m,i)=>p[i+1]?'<td><span class="paid">&nbsp;'+p[i+1]+'&nbsp;</span></td>':'<td><span class="todo">0</span></td>').join('')+'</tr>'}).join('');
- document.getElementById('body').innerHTML=rows;
- document.getElementById('foot').textContent=soci.length+' soci · scorrimento automatico · aggiornamento automatico';}
+var MESI=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
+var soci=[],year=new Date().getFullYear();
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function setData(j){var all=j.soci||{},k; soci=[]; for(k in all){if(all[k]&&(all[k].nome||all[k].ar))soci.push(all[k])}
+ soci.sort(function(a,b){return (a.num||0)-(b.num||0)});
+ if(soci.length){year=soci[0].anno||year;for(var i=0;i<soci.length;i++){if(soci[i].anno&&soci[i].anno<year)year=soci[i].anno}}
+ draw()}
+function load(){try{var p=null;try{p=localStorage.getItem('acivs_bacheca_preview')}catch(e){}
+ if(p){setData(JSON.parse(p));return}}catch(e){}
+ var x=new XMLHttpRequest();x.open('GET','dati.json?t='+new Date().getTime(),true);
+ x.onreadystatechange=function(){if(x.readyState===4){if(x.status===200){try{setData(JSON.parse(x.responseText))}catch(e){}} }};
+ x.send()}
+function pag(x){if((x.anno||year)===year)return x.pag||{};var s=(x.storico||{})[year];return s?(s.pag||{}):{}}
+function draw(){document.getElementById('sub').innerHTML='ACIVS &middot; '+soci.length+' soci';
+ document.getElementById('yr').innerHTML=year;
+ var h='<th>N.</th><th style="text-align:left">NOME</th><th>الاسم</th><th>QUOTA</th>',i,m;
+ for(i=0;i<12;i++)h+='<th>'+MESI[i]+'</th>';
+ document.getElementById('head').innerHTML=h;
+ var rows='';
+ for(i=0;i<soci.length;i++){var x=soci[i],p=pag(x);
+  rows+='<tr><td>'+x.num+'</td><td class="nome">'+esc(x.nome)+'</td><td class="arname">'+esc(x.ar)+'</td><td class="quota">'+(x.quota||'')+'</td>';
+  for(m=0;m<12;m++){rows+=p[m+1]?'<td><span class="paid">&nbsp;'+p[m+1]+'&nbsp;</span></td>':'<td><span class="todo">0</span></td>'}
+  rows+='</tr>'}
+ document.getElementById('body').innerHTML=rows}
 load();setInterval(load,60000);
-const scroller=document.getElementById('scroller');const table=scroller.querySelector('table');
-let offset=0,lastT=performance.now(),pauseEnd=performance.now()+2500,atEnd=false;
-function tick(now){const dt=Math.min(50,now-lastT);lastT=now;const max=Math.max(0,table.scrollHeight-scroller.clientHeight);
+var scroller=document.getElementById('scroller'),table=scroller.getElementsByTagName('table')[0];
+var offset=0,lastT=new Date().getTime(),pauseEnd=lastT+2500,atEnd=false;
+function tick(){var now=new Date().getTime(),dt=Math.min(50,now-lastT);lastT=now;
+ var max=Math.max(0,table.scrollHeight-scroller.clientHeight);
  if(now>pauseEnd&&max>0){if(atEnd){offset=0;atEnd=false;pauseEnd=now+2500}else{offset+=dt*0.030;if(offset>=max){offset=max;atEnd=true;pauseEnd=now+3500}}}
- table.style.transform='translateY('+(-offset)+'px)';requestAnimationFrame(tick)}requestAnimationFrame(tick);
+ table.style.webkitTransform='translateY('+(-offset)+'px)';table.style.transform='translateY('+(-offset)+'px)';
+ if(window.requestAnimationFrame)requestAnimationFrame(tick);else setTimeout(tick,30)}
+tick();
 </script></body></html>
