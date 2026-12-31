@@ -2,7 +2,7 @@
 <title>Bacheca ACIVS</title><style>@font-face{font-family:'arabswell_1';src:url('arabswell_1.ttf') format('truetype');font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:#0a101c;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 header{position:fixed;top:0;left:0;right:0;padding:14px 28px 8px;text-align:center;background:#0a101c;z-index:10;border-bottom:2px solid #222c42}body{padding-top:34vh;height:100vh}h1{margin:0;font-size:6.5vh;line-height:1.15;color:#ffb59d;letter-spacing:1px}.ar{font-family:'arabswell_1',serif;font-size:7.5vh;line-height:1.5;color:#fff;}
-.sub{font-size:2vh;color:#cfe6f5;margin-top:4px}main{position:fixed;top:39vh;left:0;right:0;bottom:4vh;overflow:hidden}table{table-layout:fixed;width:99%;margin:0 auto;border-collapse:collapse;font-size:2.05vh}thead th{position:sticky;top:0;background:#0a101c;z-index:5}
+.sub{font-size:2vh;color:#cfe6f5;margin-top:4px}main{position:fixed;top:34vh;left:0;right:0;bottom:0;overflow-y:scroll;overflow-x:hidden}main::-webkit-scrollbar{display:none}table{table-layout:fixed;width:99%;margin:0 auto;border-collapse:collapse;font-size:2.05vh}thead th{position:sticky;top:0;background:#0a101c;z-index:5}
 th,td{border-bottom:1px solid #222c42;padding:0.7vh 8px;text-align:center;overflow:hidden}td.nome{text-align:left;font-weight:700;overflow-wrap:anywhere;line-height:1.15;padding-right:10px}td.quota{text-align:center;font-weight:700}
 td.arname{text-align:right;color:#d7ecfa;overflow-wrap:anywhere;line-height:1.35;padding-left:6px;font-size:2.25vh}.paid{display:inline-block;min-width:2.2em;padding:0.15em 0;background:linear-gradient(135deg,#3b6cf5,#5aa9ff);border-radius:10px;font-weight:700;color:#fff}
 .empty{color:#5f7a8d}.todo{display:inline-block;min-width:2.2em;padding:0.15em 0;background:#0e1626;border:1px solid #222c42;border-radius:10px;color:transparent}footer{display:none}#headwrap{position:fixed;top:34vh;left:0;right:0;height:5vh;background:#0a101c;z-index:9}#headwrap table{width:99%;margin:0 auto}
@@ -10,7 +10,7 @@ td.arname{text-align:right;color:#d7ecfa;overflow-wrap:anywhere;line-height:1.35
 <header><div class="ar">لائحة المنخرطين في أداء مصاريف المسجد لسنة <span id="yr"></span></div>
 <h1>LISTA DEI PARTECIPANTI<br>NEL SOSTENIMENTO DELLE SPESE DEL CENTRO</h1>
 <div class="sub" id="sub">ACIVS · caricamento…</div></header>
-<div id="headwrap"><table><colgroup><col style="width:3%"><col style="width:19%"><col style="width:13%"><col style="width:6%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"></colgroup><thead><tr id="head"></tr></thead></table></div><main id="scroller"><table><colgroup><col style="width:3%"><col style="width:19%"><col style="width:13%"><col style="width:6%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"></colgroup><tbody id="body"></tbody></table></main>
+<main id="scroller"><table><colgroup><col style="width:3%"><col style="width:19%"><col style="width:13%"><col style="width:6%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"></colgroup><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></main>
 <footer id="foot"></footer>
 <script>
 window.onerror=function(m){var e=document.getElementById('sub');if(e)e.innerHTML='Errore: '+m};var MESI=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
@@ -38,12 +38,9 @@ function draw(){document.getElementById('sub').innerHTML='ACIVS &middot; '+soci.
   rows+='</tr>'}
  document.getElementById('body').innerHTML=rows}
 load();setInterval(load,60000);
-var scroller=document.getElementById('scroller'),table=scroller.getElementsByTagName('table')[0];
-var offset=0,lastT=new Date().getTime(),pauseEnd=lastT+2500,atEnd=false;
-function tick(){var now=new Date().getTime(),dt=Math.min(50,now-lastT);lastT=now;
- var max=Math.max(0,table.scrollHeight-scroller.clientHeight);
- if(now>pauseEnd&&max>0){if(atEnd){offset=0;atEnd=false;pauseEnd=now+2500}else{offset+=dt*0.030;if(offset>=max){offset=max;atEnd=true;pauseEnd=now+3500}}}
- table.style.webkitTransform='translateY('+(-offset)+'px)';table.style.transform='translateY('+(-offset)+'px)';
- if(window.requestAnimationFrame)requestAnimationFrame(tick);else setTimeout(tick,30)}
-tick();
+var scroller=document.getElementById('scroller');
+var pauseUntil=new Date().getTime()+2500,atEnd=false;
+setInterval(function(){var now=new Date().getTime();var max=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
+ if(now>pauseUntil&&max>0){if(atEnd){scroller.scrollTop=0;atEnd=false;pauseUntil=now+2500}
+ else{scroller.scrollTop+=1;if(scroller.scrollTop>=max-1){atEnd=true;pauseUntil=now+3500}}}},35);
 </script></body></html>
