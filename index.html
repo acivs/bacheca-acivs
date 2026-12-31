@@ -6,8 +6,8 @@ header{position:fixed;top:0;left:0;right:0;padding:14px 28px 8px;text-align:cent
 th,td{border-bottom:1px solid #222c42;padding:0.7vh 8px;text-align:center;overflow:hidden}td.nome{text-align:left;font-weight:700;overflow-wrap:anywhere;line-height:1.15;padding-right:10px}td.quota{text-align:center;font-weight:700}
 td.arname{text-align:right;color:#d7ecfa;overflow-wrap:anywhere;line-height:1.35;padding-left:6px;font-size:2.25vh}.paid{display:inline-block;min-width:2.2em;padding:0.15em 0;background:linear-gradient(135deg,#3b6cf5,#5aa9ff);border-radius:10px;font-weight:700;color:#fff}
 .empty{color:#5f7a8d}.todo{display:inline-block;min-width:2.2em;padding:0.15em 0;background:#0e1626;border:1px solid #222c42;border-radius:10px;color:transparent}footer{display:none}#headwrap{position:fixed;top:34vh;left:0;right:0;height:5vh;background:#0a101c;z-index:9}#headwrap table{width:99%;margin:0 auto}
-</style></head><body>
-<header><div class="ar">لائحة المنخرطين في أداء مصاريف المسجد لسنة <span id="yr"></span></div>
+#annuncio{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:50;display:none;text-align:center}#annuncio img{height:100%;max-width:100%}</style></head><body>
+<div id="annuncio"><img id="annuncioimg" alt=""></div><header><div class="ar">لائحة المنخرطين في أداء مصاريف المسجد لسنة <span id="yr"></span></div>
 <h1>LISTA DEI PARTECIPANTI<br>NEL SOSTENIMENTO DELLE SPESE DEL CENTRO</h1>
 <div class="sub" id="sub">ACIVS · caricamento…</div></header>
 <main id="scroller"><table><colgroup><col style="width:3%"><col style="width:19%"><col style="width:13%"><col style="width:6%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:4.9%"></colgroup><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></main>
@@ -18,7 +18,7 @@ var soci=[],year=new Date().getFullYear();
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function setData(j){var all=j.soci||{},k; soci=[]; for(k in all){if(all[k]&&(all[k].nome||all[k].ar))soci.push(all[k])}
  soci.sort(function(a,b){return (a.num||0)-(b.num||0)});
- if(soci.length){year=soci[0].anno||year;for(var i=0;i<soci.length;i++){if(soci[i].anno&&soci[i].anno<year)year=soci[i].anno}}
+ year=new Date().getFullYear()
  draw()}
 function load(){try{var p=null;try{p=localStorage.getItem('acivs_bacheca_preview')}catch(e){}
  if(p){setData(JSON.parse(p));return}}catch(e){}
@@ -38,6 +38,9 @@ function draw(){document.getElementById('sub').innerHTML='ACIVS &middot; '+soci.
   rows+='</tr>'}
  document.getElementById('body').innerHTML=rows}
 load();setInterval(load,60000);
+var hasAnn=false;function checkAnn(){var im=new Image();im.onload=function(){hasAnn=true;document.getElementById('annuncioimg').src='annuncio.jpg?t='+new Date().getTime()};im.onerror=function(){hasAnn=false;document.getElementById('annuncio').style.display='none'};im.src='annuncio.jpg?t='+new Date().getTime()}
+checkAnn();setInterval(checkAnn,60000);
+setInterval(function(){if(hasAnn){document.getElementById('annuncio').style.display='block';setTimeout(function(){document.getElementById('annuncio').style.display='none'},15000)}},60000);
 var scroller=document.getElementById('scroller');
 var pauseUntil=new Date().getTime()+2500,atEnd=false;
 setInterval(function(){var now=new Date().getTime();var max=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
